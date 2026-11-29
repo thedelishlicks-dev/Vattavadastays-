@@ -12,7 +12,7 @@ not from booking sites, so the button would only confuse them.
 
 | Safeguard                                                                                                                                                                                                                                        | Where                                                                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| Per-property switch `properties.channel_sync_enabled` (default false). Only the platform admin can change it; owners cannot.                                                                                                                     | DB trigger `protect_channel_sync_switch`, Superadmin → Manage                                                    |
+| Per-property switch `properties.channel_sync_enabled` (default false). Only the platform admin can change it; owners cannot.                                                                                                                     | DB trigger `protect_channel_sync_switch`, Superadmin → property details                                          |
 | Master kill switch `CHANNEL_SYNC_ENABLED` in `src/lib/features.ts` (`false` hides it everywhere).                                                                                                                                                | App                                                                                                              |
 | A switched-off property cannot save links, and the sync endpoint refuses it (owner gets 403; the scheduler skips it).                                                                                                                            | DB trigger `room_ical_feeds_require_switch`, `api/ical-sync.ts`                                                  |
 | A room cannot import its **own** export link (it would block itself forever). A different room's link is allowed. Existing nights from such a link are released.                                                                                 | `isOwnExportUrl` in `api/_lib/ical.ts` → modal, `api/ical-sync.ts`, DB trigger `room_ical_feeds_refuse_own_link` |
@@ -42,7 +42,7 @@ not from booking sites, so the button would only confuse them.
 
 ## Per property: turning it on
 
-1. **Superadmin → Manage on the property → tick "Sync with other sites (Booking.com, Airbnb…)".**
+1. **Superadmin → Properties → click the “Setup n/m” bar under the property name (it opens the details panel; NOT the Manage button, which opens the owner’s dashboard) → tick "Sync with other sites (Booking.com, Airbnb…)".**
    The owner now sees **Calendar → Sync with other sites** (after a refresh).
 2. **Pilot on one room first.** With the property switched on:
    - Open the pop-up, pick a room; the step 1 link opens as a calendar in a browser and shows only "Reserved".
