@@ -8,7 +8,7 @@
  *
  * `true` does NOT show it to anyone by itself: a property gets the "Sync with other
  * sites" button only when the platform admin has switched it on for that property
- * (Superadmin → Manage → "Sync with other sites"; column properties.channel_sync_enabled).
+ * (Superadmin → Properties → property details (“Setup n/m” bar) → "Sync with other sites"; column properties.channel_sync_enabled).
  * The sync endpoint and the database enforce the same switch.
  * Steps for a new property: docs/PARKED_FEATURES.md.
  */
