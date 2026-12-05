@@ -19,6 +19,8 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resetSending, setResetSending] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
 
   // If already authed, redirect away
   useEffect(() => {
@@ -47,6 +49,29 @@ function LoginPage() {
     navigate({ to: postLoginPath(data.user?.email) });
   }
 
+  // "Forgot password?": email a reset link that opens /reset-password.
+  // The same message is shown whether or not the email has an account, so this
+  // screen cannot be used to find out who is registered.
+  async function handleForgotPassword() {
+    setError("");
+    setResetSent(false);
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setError("Enter your email above first, then tap Forgot password.");
+      return;
+    }
+    setResetSending(true);
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(trimmed, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setResetSending(false);
+    if (resetError && /rate limit|too many|seconds/i.test(resetError.message)) {
+      setError("Too many requests. Please wait a minute and try again.");
+      return;
+    }
+    setResetSent(true);
+  }
+
   return (
     <div className="min-h-dvh bg-muted/40 flex items-center justify-center p-4">
       <div className="w-full max-w-sm bg-card border border-border rounded-2xl shadow-sm p-6 md:p-8">
@@ -64,6 +89,13 @@ function LoginPage() {
         {error && (
           <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             {error}
+          </div>
+        )}
+
+        {resetSent && (
+          <div className="mb-4 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-foreground">
+            If an account exists for that email, a password reset link has been sent. Check your
+            inbox (and spam). The link works for 1 hour.
           </div>
         )}
 
@@ -93,6 +125,17 @@ function LoginPage() {
               placeholder="••••••••"
             />
           </label>
+
+          <div className="-mt-1 text-right">
+            <button
+              type="button"
+              onClick={handleForgotPassword}
+              disabled={resetSending}
+              className="text-xs text-primary hover:underline disabled:opacity-50"
+            >
+              {resetSending ? "Sending link…" : "Forgot password?"}
+            </button>
+          </div>
 
           <button
             type="submit"
