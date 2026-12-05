@@ -255,7 +255,7 @@ function ChangePasswordSection({ email }: { email: string }) {
     setError("");
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/admin/settings`,
+        redirectTo: `${window.location.origin}/reset-password`,
       });
       if (resetError) throw resetError;
       setMode("reset_sent");

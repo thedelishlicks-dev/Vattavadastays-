@@ -6,6 +6,30 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [resetSending, setResetSending] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+
+  // Email a reset link that opens /reset-password. Same message whether or not
+  // the account exists, so it cannot be used to discover registered emails.
+  const handleForgotPassword = async () => {
+    setError("");
+    setResetSent(false);
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setError("Enter your email above first, then tap Forgot password.");
+      return;
+    }
+    setResetSending(true);
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(trimmed, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setResetSending(false);
+    if (resetError && /rate limit|too many|seconds/i.test(resetError.message)) {
+      setError("Too many requests. Please wait a minute and try again.");
+      return;
+    }
+    setResetSent(true);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,6 +78,22 @@ export function LoginForm() {
               className="mt-1.5 w-full rounded-xl border-0 bg-muted px-3.5 py-3 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
             />
           </label>
+          <div className="-mt-1 text-right">
+            <button
+              type="button"
+              onClick={handleForgotPassword}
+              disabled={resetSending}
+              className="text-xs text-primary hover:underline disabled:opacity-50"
+            >
+              {resetSending ? "Sending link…" : "Forgot password?"}
+            </button>
+          </div>
+          {resetSent && (
+            <p className="text-xs text-muted-foreground">
+              If an account exists for that email, a password reset link has been sent. Check your
+              inbox (and spam). The link works for 1 hour.
+            </p>
+          )}
           {error && <p className="text-xs text-destructive">{error}</p>}
           <button
             type="submit"
