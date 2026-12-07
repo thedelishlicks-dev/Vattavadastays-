@@ -1,6 +1,7 @@
 # stayidom.in — Handover v11.0
 
 **Date:** 25 Nov 2026 (v10.4 was 15 Nov 2026)
+**iCal update (7 Dec 2026):** channel sync is in pilot on one property with the cron scheduled. Changed sections: §8, §9 (new row), §10 items 66–70, §11 item 11, and `docs/PARKED_FEATURES.md`. No code changed.
 **Code baseline:** repository HEAD `43f5736` plus the 25 Nov pilot-readiness changes (§9, last rows). On 25 Nov the lint, build, typecheck, test (629), `npm run check` and database suites all passed (§12). v11.0 is a **pilot-readiness refresh**: it adds §13–§17 and corrects §2, §4, §7, §9–§12, which were stale for Property Score, Revenue Intelligence, Money Intelligence, Guest identity, source editing, Expenses and Education. It describes what exists; nothing here is a plan.
 **Supersedes:** v10.4 (15 Nov 2026), v10.3 (8 Nov 2026), v10.2 (3 Nov 2026), v10.1 (29 Oct 2026), v10 (25 Oct 2026) and v9.7 (11–12 Oct 2026). The v8 archive and v9.x change history are in git history; this document describes the app **as the code is now**. The guest page has its own reference: **`docs/GUEST_PAGE.md`**.
 
@@ -35,7 +36,7 @@ Owners collect money directly (UPI / bank / cash). stayidom never touches paymen
 - `api/seo.ts` + `api/_lib/seo.ts` — per-host `robots.txt` and `sitemap.xml`.
 - `api/manifest.ts` — dynamic web manifest.
 - `api/ical.ts` — public export of a room's occupied nights ("Reserved" only, no guest data).
-- `api/ical-sync.ts` + `api/_lib/ical.ts` — iCal import (owner-triggered; optional cron). Parked, see §8.
+- `api/ical-sync.ts` + `api/_lib/ical.ts` — iCal import (owner-triggered, plus a 15-minute cron scheduled on 6 Dec 2026). In pilot on one property, see §8 and `docs/PARKED_FEATURES.md`.
 - `api/weather.ts` + `api/_lib/forecast.ts` — today's temperature range for the guest hero (MET Norway; rule 33).
 - `api/directions.ts` + `api/_lib/directions.ts` — short link that redirects to Google directions from the guest's location (rule 32).
 - `supabase/functions/invite-owner/index.ts` — Supabase Edge Function (Deno) for superadmin owner invites. Moved here from `src/` in Oct 2026.
@@ -43,7 +44,7 @@ Owners collect money directly (UPI / bank / cash). stayidom never touches paymen
 
 **Env vars:**
 - Vercel / local `.env`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_PROPERTY_SUBDOMAIN` (dev fallback). `VITE_SUPERADMIN_EMAIL` was removed; it is no longer read.
-- Edge functions only: `ICAL_CRON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` (optional, for background iCal sync), `WEATHER_USER_AGENT` (optional; the contact sent to MET Norway, rule 33).
+- Edge functions only: `ICAL_CRON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` (needed for background iCal sync; set in Production on 6 Dec 2026; **never** as a `VITE_` variable), `WEATHER_USER_AGENT` (optional; the contact sent to MET Norway, rule 33).
 - The superadmin email lives in `src/lib/superadmin.ts` (UI), `supabase/functions/invite-owner/index.ts` and the database policies/triggers (the last two are the security boundary). `src/lib/superadmin.test.ts` fails if they disagree. See `docs/superadmin-authorization.md`, §10 item 6.
 
 **Commands:** `npm run dev` · `npm run build` (= `vite build` + `post-build`) · `npm run typecheck` (run **after** build) · `npm test` · `npm run check` · `npm run lint`.
@@ -224,7 +225,7 @@ Rules: filter `__` entries before showing tags to guests; value = `encodeURIComp
 
 **Owner Help (`/help`, 7–8 Nov 2026).** A public, lightweight guide for owners: scenarios ("what to do when…"), setup steps and troubleshooting, with 30 annotated phone screenshots. Content is plain data in `src/content/ownerGuide.ts` (no markdown library); images are 720 px WebP in `public/help/`. Edit the text there; keep screenshots in step with the UI (`docs/OWNER_HELP.md` has the rules, the image list and the screenshot backlog). `SUPPORT_CONTACT` in that file is **empty** — set it to show the "Still stuck?" box.
 
-**Parked: channel sync (iCal).** Built and tested (`docs/PARKED_FEATURES.md`). Off for every property until the platform admin ticks "Sync with other sites" in Superadmin → Properties → details panel (`properties.channel_sync_enabled`; master switch `CHANNEL_SYNC_ENABLED` in `features.ts`). The export `/api/ical?room=` is live and harmless (own nights only). The import (`/api/ical-sync`) and the pop-up work only for switched-on properties; the background cron is not scheduled yet (snippet in the room_ical_feeds migration). Turn on only where owners sell on other sites too.
+**Channel sync (iCal) — in pilot (6 Dec 2026).** Built and tested (`docs/PARKED_FEATURES.md`). Off for every property until the platform admin ticks "Sync with other sites" in Superadmin → Properties → details panel (`properties.channel_sync_enabled`; master switch `CHANNEL_SYNC_ENABLED` in `features.ts`). The export `/api/ical?room=` is live and harmless (own nights only). The import (`/api/ical-sync`) and the pop-up work only for switched-on properties. **Live state:** switched on for **Sisal Natural Resort** only; `pg_net` is enabled; `ICAL_CRON_SECRET` and `SUPABASE_SERVICE_ROLE_KEY` are set on Vercel; cron job `ical-sync-all` runs every 15 minutes against `https://www.stayidom.in/api/ical-sync` and has returned `200`. A room-to-room test (import, release, and an unattended cron pass) worked; real-site feeds, the guest-page block and automatic release by cron are not yet checked. It is dates only and delayed, not a real-time channel manager. Open gaps are in §10 items 66–70. Turn on only where owners sell on other sites too.
 
 **Service worker: deliberately not added** (v9.3). Static assets are cached for a year (`vercel.json`), and guests need live availability. Revisit only with measured evidence.
 
@@ -241,7 +242,7 @@ Rules: filter `__` entries before showing tags to guests; value = `encodeURIComp
 | Admin speed | Windowed fetches, `fetchAllRows()` pagination, indexes | migration 20261010…, `paginate.ts` |
 | Agents | Delete agent clears its commission records in one transaction | migration 20261020… |
 | Link previews | `/` → `api/og`; `robots.txt` / `sitemap.xml` per host; dynamic manifest | `api/*`, `vercel.json`, `post-build.mjs` |
-| iCal | Export live; import built and parked | `api/ical*`, `features.ts` |
+| iCal | Export live; import in pilot on one property; 15-minute cron scheduled (6 Dec 2026) | `api/ical*`, `features.ts` |
 | Superadmin | Invite-owner Edge Function, setup checklist, renewal states, search/filter | `invite-owner`, `onboarding.ts` |
 | Guest status | Live "Request sent → Confirmed" card via token lookup | PR #439: `guestBookingStatus.ts`, `useGuestBookingStatus.ts`, `BookingForm.tsx`, `booking-status.tsx` |
 | Owner confirm | WhatsApp send prompt on every confirm path; 25 % advance gate; Munnar/room-label fix in messages | PR #439: `SendConfirmationPrompt.tsx`, `balance.ts`, `whatsapp.ts`, `admin.bookings.tsx`, `admin.payments.tsx` |
@@ -282,6 +283,7 @@ Rules: filter `__` entries before showing tags to guests; value = `encodeURIComp
 | Education | In-app lessons (Learn → Do → Measure), 12 lessons in 5 categories, per-browser progress | `educationLessons.ts`, `education.ts`, `educationDestinations.ts`, `useEducationProgress.ts`, `admin.education.*.tsx` |
 | Superadmin email | One app-side definition; a test guards the DB/Edge copies (24 Nov) | `superadmin.ts`, `docs/superadmin-authorization.md` |
 | CI | `npm run lint` added to CI | `.github/workflows/ci.yml` |
+| iCal pilot (6–7 Dec 2026) | Channel sync switched on for Sisal Natural Resort; `pg_net` enabled; Vercel secrets set; cron `ical-sync-all` scheduled and returning 200; room-to-room import/release tested. Runbook, checks and open gaps written up. No code change | `docs/PARKED_FEATURES.md`, `docs/DB_CHECKS.sql` queries 15–17 |
 | Pilot review (25 Nov) | `EditSourceModal` now treats a zero-row update as a failure (`NotSavedError`); `RevenueOpportunities` shows a notice when its data did not load instead of an empty or shorter list; `docs/DB_CHECKS.sql` queries 13 and 14 | `EditSourceModal.tsx`, `RevenueOpportunities.tsx`, `admin.dashboard.tsx`, `admin.report.tsx`, `docs/DB_CHECKS.sql` |
 
 ---
@@ -366,6 +368,11 @@ Items marked **[verified]** were checked in the code. The build and typecheck co
 63. **[OPEN, acceptable] A group booking's source edit is two writes** (the group, then its rooms). If the second fails the rooms keep the old source. Money screens read the group row, so the figures stay right.
 64. **[OPEN] Help covers none of:** recording an expense, walking through the Monthly report, reading Property Score / Opportunities. Education is not mentioned in Help. Screenshot status is in `docs/OWNER_HELP.md` §5.
 65. **[UNREVIEWED] `npm install` reports dependency audit findings.** Not triaged.
+66. **[OPEN] iCal cron reaches only the first 60 feeds, and always the same ones.** `api/ical-sync.ts` loads `order=created_at.asc&limit=60`, then filters switched-off properties, then syncs feeds one by one (8 s timeout each). Fine for a pilot; fix (filter first, order by `last_synced_at` nulls first, small concurrency pool) before onboarding many properties. Not load tested.
+67. **[OPEN] iCal failures and conflicts are invisible outside the pop-up.** No Home warning, nothing in Superadmin. `room_ical_feeds.last_status/last_message/last_conflicts` already hold the data. `docs/DB_CHECKS.sql` query 15 lists them.
+68. **[UNVERIFIED] Superadmin cannot create feeds for an owner.** The migrations define only the `owner_all` policy on `room_ical_feeds`. Check `pg_policies` on the live project before promising done-for-you setup.
+69. **[OPEN, acceptable] Our iCal export can be about 15 minutes stale** (`s-maxage=300`, `stale-while-revalidate=600` in `api/ical.ts`), on top of the hours other sites take to poll.
+70. **[UNVERIFIED] Occupancy and RevPAR probably exclude nights imported from other sites** (they are `availability` rows, not bookings). Check `monthlyReport.ts` / `businessMetrics.ts` before showing these figures to an owner who sells on Booking.com or Airbnb.
 
 ---
 
@@ -401,7 +408,7 @@ Items marked **[verified]** were checked in the code. The build and typecheck co
 **C. Product**
 9. Land the landing-page rewrite (`PLATFORM_WHATSAPP`, `TESTIMONIAL`, Malayalam review, remove Playfair). Set `PLATFORM_WHATSAPP` to the real number.
 10. Decide plan-tier enforcement (§10 item 15).
-11. Turn on channel sync for Munnar / Alleppey / Varkala (`docs/PARKED_FEATURES.md`), with the cron and secrets, once an owner needs it.
+11. Channel sync: infrastructure is done and Sisal is switched on (§8). Finish the pilot (own-link refusal, guest-page block, automatic release by cron, one real site feed), then fix §10 items 66–67 before switching on Munnar / Alleppey / Varkala as owners need it.
 12. Drop `availability.price_override` after `docs/DB_CHECKS.sql` query 2 returns 0.
 14. **Owner alerts that don't depend on the guest tapping Send** (the owner's WhatsApp message is a `wa.me` link; if the guest closes it, the owner isn't told). Options: an in-app "new request" badge, or WhatsApp Business API later.
 15. Landing page: remove or prove the "seconds" claim (rule 7).

@@ -117,11 +117,12 @@
 - ✅ Superadmin reads any property (`?property=`), owners read only their own.
 - 🟡 Superadmin's email is set in more than one place (HANDOVER §10 item 6). Move it to one place.
 
-### 4.6 Channel sync with other booking sites (iCal) — parked ⏸
+### 4.6 Channel sync with other booking sites (iCal) — in pilot 🟡
 
 - ✅ Export: each room publishes its occupied nights as an iCal feed (`/api/ical?room=`), with no guest data.
-- ⏸ Import: owners paste Booking.com, Airbnb, Agoda or MakeMyTrip links; nights are blocked. Built and tested; off for every property by default because owners currently take bookings by Instagram and phone. The platform admin switches it on per property.
-- Turn on when owners in Munnar, Alleppey or Varkala also list on other sites. Steps in `docs/PARKED_FEATURES.md`.
+- 🟡 Import: owners paste Booking.com, Airbnb, Agoda or MakeMyTrip links; nights are blocked. Built and tested; off for every property by default because owners currently take bookings by Instagram and phone. The platform admin switches it on per property. **In pilot on one property since 6 Dec 2026**, with a 15-minute background sync. It is dates only and delayed (other sites poll every few hours), so it avoids double bookings but is not a real-time channel manager.
+- Turn on when owners in Munnar, Alleppey or Varkala also list on other sites. Steps, pilot results and open gaps in `docs/PARKED_FEATURES.md`.
+- ⬜ Before wider rollout: owner and Superadmin alerts for failing feeds and double-sold nights; the scheduler must reach every feed, not only the first 60 (HANDOVER §10 items 66–67).
 
 ### 4.7 Superadmin
 
@@ -267,7 +268,7 @@ All items done: `property_id` on every table, dynamic subdomain, superadmin invi
 - ✅ CI with build, typecheck, tests, migration tests
 - ✅ Guest page rebuilt details-first with a three-step booking flow, gallery and Instagram link, room photos, per-room guest limit, packages enquiry, live hero info (3 Nov 2026)
 - ⬜ Owner onboarding checklist for the guest page (photos, Instagram, location) — next suggested step
-- ⏸ Channel sync (iCal import) — built; off per property until the platform admin switches it on
+- 🟡 Channel sync (iCal import) — in pilot on one property; off elsewhere until the platform admin switches it on
 
 ---
 
