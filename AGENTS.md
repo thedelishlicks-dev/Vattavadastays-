@@ -228,7 +228,7 @@ The superadmin email is not an env var. The UI reads it from `src/lib/superadmin
 
 Set in Vercel project settings. Never hardcode. Never commit `.env` files (`.env.example` is the template).
 
-Edge-only secrets (never in the browser): `ICAL_CRON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`. Edge-only setting: `WEATHER_USER_AGENT` (optional contact for MET Norway).
+Edge-only secrets (never in the browser): `ICAL_CRON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`. **Never create a `VITE_`-prefixed copy of either:** `VITE_*` values are made for the browser bundle, and the service-role key bypasses all row-level security. Edge-only setting: `WEATHER_USER_AGENT` (optional contact for MET Norway).
 
 ---
 
@@ -381,7 +381,7 @@ The superadmin login is never a property owner (trigger). The `/setup` route is 
 - [ ] Landing page rewrite on `main`
 - [ ] Edit Stay date picker matches the app calendar (HANDOVER §10 item 21)
 - [ ] Plan-tier enforcement decision
-- [ ] Channel sync (iCal import) — built; off per property (`properties.channel_sync_enabled`, master `CHANNEL_SYNC_ENABLED`)
+- [ ] Channel sync (iCal import) — in pilot on one property since 6 Dec 2026 (`properties.channel_sync_enabled`, master `CHANNEL_SYNC_ENABLED`); 15-minute cron live; open gaps in `docs/PARKED_FEATURES.md`
 - [ ] Agent self-service, WhatsApp Business API, billing, central listing
 
 ## UI building blocks (src/components/ds)
