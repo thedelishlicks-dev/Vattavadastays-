@@ -166,3 +166,38 @@ select n.nspname as schema,
    and p.prorettype <> 'trigger'::regtype   -- trigger functions cannot be called through the API
    and has_function_privilege('anon', p.oid, 'execute')
  order by p.proname;
+
+-- 15. Channel sync (iCal) feed health. Read-only. One row per feed; empty until an owner adds a link.
+--     Look for: last_status = 'error'; last_synced_at older than about an hour while cron is running;
+--     last_conflicts > 0 (a night sold on another site that we also have booked).
+select p.name as property, r.name as room, f.name as site,
+       f.last_status, f.last_synced_at, f.last_nights, f.last_conflicts, f.last_message
+  from public.room_ical_feeds f
+  join public.properties p on p.id = f.property_id
+  join public.rooms r on r.id = f.room_id
+ order by f.last_synced_at nulls first;
+
+-- 16a. Channel sync scheduler: are the jobs there and active? (needs pg_cron)
+--      Expect 'ical-sync-all' with schedule */15 * * * * and active = true.
+select jobname, schedule, active from cron.job order by jobname;
+
+-- 16b. Channel sync scheduler: did the last runs succeed? 'succeeded' only means the call was queued.
+select status, return_message, start_time
+  from cron.job_run_details
+ where jobid = (select jobid from cron.job where jobname = 'ical-sync-all')
+ order by start_time desc limit 5;
+
+-- 16c. Channel sync scheduler: what did the endpoint answer? (needs pg_net; old rows are cleared automatically)
+--      Expect status_code 200. 403 = secret or service key wrong or not redeployed. content lists each feed
+--      with ok / nights / conflicts / added / removed.
+select id, status_code, content, error_msg, created
+  from net._http_response
+ order by created desc limit 5;
+
+-- 17. Channel sync triggers and policies. Expect the 4 triggers below; read the policies for room_ical_feeds.
+--     (A superadmin policy is NOT expected today: HANDOVER section 10 item 68.)
+select tgname, tgenabled from pg_trigger
+ where tgname in ('trg_room_ical_feeds_room_matches_property', 'trg_protect_channel_sync_switch',
+                  'trg_room_ical_feeds_require_switch', 'trg_room_ical_feeds_refuse_own_link')
+ order by tgname;
+select policyname, cmd from pg_policies where tablename = 'room_ical_feeds' order by policyname;
