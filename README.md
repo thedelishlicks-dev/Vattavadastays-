@@ -13,7 +13,7 @@ Built for patchy rural connectivity. The pilot is in **Vattavada**, a mountain v
 - **WhatsApp, no API needed.** Deep links for booking notices, payment and directions reminders, and payment screenshots.
 - **UPI payments.** Direct `upi://` links to the owner's UPI ID. Money goes straight to the owner.
 - **Link previews, SEO.** Per-property title, photo and JSON-LD for WhatsApp, Instagram and Google; per-host `robots.txt` and `sitemap.xml`.
-- **Channel sync (iCal)** — built; off for every property until the platform admin ticks "Sync with other sites" in Superadmin → Properties → details panel (`docs/PARKED_FEATURES.md`).
+- **Channel sync (iCal)** — built and **in pilot** (Sisal Natural Resort, since 6 Dec 2026). Off for every property until the platform admin ticks "Sync with other sites" in Superadmin → Properties → details panel. The 15-minute background sync is scheduled. Dates only, with a delay: not a real-time channel manager. Setup, checks and open gaps: `docs/PARKED_FEATURES.md`.
 
 ## Tech stack
 
@@ -122,7 +122,7 @@ Owners have a public guide at `/help` (also linked as **Help** in the dashboard 
 - [docs/CALENDAR_UI.md](docs/CALENDAR_UI.md) — the owner calendar: dots, day panel, stay bars, many-room mode
 - [docs/SEASONS_UNIFICATION_PLAN.md](docs/SEASONS_UNIFICATION_PLAN.md) — deferred plan to unify room and add-on seasons
 - [PRD.md](PRD.md) — product requirements and status
-- [docs/PARKED_FEATURES.md](docs/PARKED_FEATURES.md) — channel sync and how to turn it on
+- [docs/PARKED_FEATURES.md](docs/PARKED_FEATURES.md) — channel sync (iCal): pilot status, setup runbook, health checks, open gaps
 - [supabase/baseline/README.md](supabase/baseline/README.md) — how to rebuild the database
 
 ## License
