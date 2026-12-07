@@ -31,8 +31,8 @@ Triggers re-price every booking not made by the property's owner (`enforce_guest
 commission, `source='direct'`, capped hold. Owner inserts, SQL editor, service role and cron are untouched.
 Migration pre-flight refuses to install if a column it writes is missing.
 
-## 4. Calendar sync (iCal) — PARKED
-Built and tested, off for every property until switched on per property in Superadmin (`properties.channel_sync_enabled`). See `docs/PARKED_FEATURES.md`.
+## 4. Calendar sync (iCal) — IN PILOT
+Built and tested. Off for every property until switched on per property in Superadmin (`properties.channel_sync_enabled`); on for one pilot property since 6 Dec 2026, with the 15-minute cron scheduled. See `docs/PARKED_FEATURES.md` for the runbook and open gaps.
 
 ## 5. CI and database baseline
 - `.github/workflows/ci.yml` runs on every pull request and push to `main` / `Dev`: build, type check, unit tests, behaviour
